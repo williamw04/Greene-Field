@@ -1,0 +1,21 @@
+---
+description: Core conventions for the REPO-WORKFLOW research repo
+alwaysApply: true
+---
+
+# Repo Conventions
+
+## First Steps
+- Read `AGENTS.md` before doing anything else in this repo.
+- Check `research/index.md` for existing threads before starting new work.
+
+## Research Organization
+- Each research topic lives in its own directory under `research/open-threads/`.
+- Every thread directory must have a `thread.md` (discoveries, arguments, open questions).
+- Raw source material goes in `research/reference/`.
+- Update `research/index.md` when adding threads or reference material.
+- Move completed threads from `open-threads/` to `closed-threads/`.
+
+## Commits
+- Format: `<type>: <short description>`
+- Types: `docs`, `research`, `structure`, `fix`, `experiment`
