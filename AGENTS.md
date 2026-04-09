@@ -32,6 +32,8 @@ research/open-threads/<topic-name>/
   experiments/    # Workspace for running experiments related to this thread
 ```
 
+Some threads validate ideas through experiments. Check a thread's `exec-plan.md` to understand how its experiments are structured and what's being tested.
+
 When a thread is resolved, move its directory from `open-threads/` to `closed-threads/` and update `research/index.md`.
 
 ### Where New Work Goes

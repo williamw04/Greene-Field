@@ -8,7 +8,7 @@ Master index of all research threads and reference material in this repo.
 |--------|----------|--------|
 | [repo-setup](open-threads/repo-setup/thread.md) | What is the minimal scaffolding and process for making a repo agent-operable? | Active -- 3 discoveries, 3 open questions |
 | [hooks-vs-orchestrator](open-threads/hooks-vs-orchestrator/thread.md) | Are environment hooks and orchestrator agents complements? Can we prove it? | Enforcement spectrum researched (4 levels), experiment revised, not yet run |
-| [existing-codebases](open-threads/existing-codebases/thread.md) | How do you apply agent setup to repos that already have code and docs? | Active -- 5 discoveries, 7-phase discovery checklist, 6 open questions |
+| [existing-codebases](open-threads/existing-codebases/thread.md) | How do you apply agent setup to repos that already have code and docs? | Active -- 7 discoveries, onboarding algorithm + good-state definition, experiment complete |
 | [rules-vs-agents-md](open-threads/rules-vs-agents-md/thread.md) | What belongs in cursor rules vs. AGENTS.md? Where is the boundary? | Initial hypotheses, not yet investigated |
 | [agent-modes](open-threads/agent-modes/thread.md) | How do opencode agent modes work, and what do they mean for repo setup? | Active -- 6 discoveries, 5 open questions |
 
