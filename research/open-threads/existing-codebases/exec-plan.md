@@ -47,7 +47,70 @@ The fixture is copied fresh into each experiment. It does not change between ite
 
 ### Draft 1
 
-**Status**: Not yet written.
+**What it contains**: Claim-based documentation - every fact must cite source with code snippets. Explicit "weird code" search. Self-verification step.
+
+**Experiment**: Spawned subagent with 1-instructions.md to onboard tiktok-scraper.
+
+**Results**:
+- AGENTS.md: 181 lines (too dense)
+- Found 6/10 implementation details (VTT trick, __NEXT_DATA__ null, SpanLikes views, year rejection, CSS wildcards)
+- Still missed: captcha wait, model fallback, performance history
+- Code snippets included
+
+**What needs to change for Draft 2**:
+- AGENTS.md is too dense (181 lines) - context overload
+- All weird details put in AGENTS.md - should be distributed to component docs
+- Line numbers are fragile
+
+### Draft 2
+
+**What it contains**: AGENTS.md as routing map only (under 60 lines). Component docs get detailed info. Code comments for weird patterns.
+
+**Experiment**: Spawned subagent with 2-instructions.md to onboard tiktok-scraper.
+
+**Results**:
+- AGENTS.md: 36 lines ✓
+- Component docs: 3 created (google-scraper, ai-extractor, processor)
+- Weird details: 6 found and documented in component design.md
+- Code comments: Added
+
+**What needs to change for Draft 3**:
+- Didn't check for existing docs first
+- Created new structure without adopting existing conventions
+- requirements.md handling unclear for existing features
+
+### Draft 3
+
+**What it contains**: "Discover first, create second" - check existing docs before creating new ones. requirements.md marked as "inferred" for existing features.
+
+**Experiment**: Spawned subagent with 3-instructions.md to onboard tiktok-scraper.
+
+**Results**:
+- AGENTS.md: 31 lines ✓
+- Found existing `docs/build-and-run.md` and adopted its structure
+- Created component docs: design.md + requirements.md for each
+- requirements.md marked as "[x] Inferred from code - needs human verification"
+- ADRs seeded with [NEEDS HUMAN INPUT]
+
+**What needs to change for Draft 4**:
+- Still using line numbers in references
+- No explicit verification of existing docs
+- No handling of deleted features
+
+### Draft 4
+
+**What it contains**: Function names not line numbers. Explicit verification of existing docs. Mark deleted features. Flag discrepancies.
+
+**Experiment**: Spawned subagent with 4-instructions.md to onboard tiktok-scraper.
+
+**Results**:
+- AGENTS.md: 33 lines ✓
+- Function name references (no line numbers) ✓
+- Discrepancies found: 3 (README npm run login deleted, auth cookies not used, city field unused)
+- Deleted features marked: login.ts explicitly noted
+- Component docs use method names: `searchGoogle()`, `scrapeTikTokVideo()`, etc.
+
+**Current status**: Draft 4 is the latest. Still open questions around doc sync during development.
 
 ## Decisions
 

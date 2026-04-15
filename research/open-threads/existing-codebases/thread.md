@@ -4,10 +4,10 @@
 How do you set up agent-driven development in a repo that already has code, docs, conventions, and history? The scaffolding process can't assume a blank slate.
 
 ## Status
-Open -- active. 6 discoveries, 7-phase checklist validated by experiment. Checklist is necessary but not sufficient -- misses implementation-level knowledge.
+Open -- active. 11 discoveries, 4 experiments validated. Instructions refined from Draft 0 to Draft 4. Still iterating on doc sync and large repo handling.
 
 Started: 2026-04-05
-Last updated: 2026-04-08
+Last updated: 2026-04-12
 
 ---
 
@@ -444,9 +444,287 @@ This validates Discovery 6: the documentation tree needs **component-level specs
 
 It also validates the "well-commented code" hypothesis: 5 of the 7 missed items could have been caught if the relevant code had explanatory comments. The remaining 2 (performance history, project status) require separate documentation. **Code comments and component specs are complementary** -- comments for "why this line," specs for "how this subsystem evolved and what's left to do."
 
+---
+
+## Discovery 8: Claim-based documentation requires verification
+
+### Evidence from Experiment 1 (Draft 1)
+
+Draft 1 introduced the requirement that "every claim must be proven with code." The experiment showed:
+
+- **What worked**: Agent found 6/10 implementation details that Draft 0 missed (VTT video/mp4 trick, `__NEXT_DATA__` null, SpanLikes views, year rejection, CSS hash wildcards)
+- **What failed**: Agent still missed captcha wait (15s), model fallback chain, performance history
+
+### Key insight
+
+Code is truth. Documentation is a claim about code that must be verified. The agent must:
+1. Make a claim about how something works
+2. Find the exact code that proves it
+3. Include that proof (file:line or function name) in the doc
+
+### Template that worked
+
+```
+## [Capability]
+
+**How it works**:
+```typescript
+// Exact code
+const result = someFunction()
+```
+
+**Why**: Explanation of the edge case/workaround
+```
+
+---
+
+## Discovery 9: AGENTS.md as routing map, not encyclopedia
+
+### Evidence from Experiment 2 (Draft 2)
+
+Draft 2 intentionally made AGENTS.md concise (under 60 lines) and put detailed content in component docs. Results:
+
+- AGENTS.md: 36 lines (routing only)
+- Component docs created: 3 (design.md files)
+- Weird details: 6 found and documented in component docs
+- Code comments: Added to source
+
+### The problem with dense AGENTS.md
+
+If an agent is fixing the AI extractor, it shouldn't need to know the VTT video/mp4 trick. But in Draft 1, all 181 lines were in AGENTS.md, creating context overload.
+
+### The solution
+
+**AGENTS.md routes, detailed docs explain:**
+
+| Content | Location |
+|---------|----------|
+| What files exist | AGENTS.md file map |
+| What system can do | AGENTS.md capabilities (brief) |
+| Component purpose | docs/<feature>/design.md |
+| Weird implementation | docs/<feature>/design.md |
+| Code-level why | Code comments |
+| Architectural decisions | docs/adr/*.md |
+
+---
+
+## Discovery 10: Adopt existing conventions first
+
+### Evidence from Experiment 3 (Draft 3)
+
+Draft 3 added "discover first, create second" - check what docs already exist before creating new ones. Results:
+
+- Found: `docs/build-and-run.md` (adopted structure)
+- Created: Component docs matching existing patterns
+- requirements.md marked as "inferred" (don't fake requirements)
+
+### The problem
+
+Earlier drafts instructed agents to create new documentation structure without checking what already existed. This could overwrite or conflict with existing conventions.
+
+### The solution
+
+```
+Step 1: Discover existing docs
+- What docs already exist?
+- What naming conventions are used?
+- What's the directory structure?
+
+Step 2: Adopt, don't impose
+- Extend existing docs
+- Match existing naming
+- Only create new structure if needed
+```
+
+### requirements.md for existing features
+
+For features that already exist, requirements can't be accurately determined from code. Options:
+1. Mark as "inferred from code - needs human verification"
+2. Leave blank for humans to fill in
+3. Focus on design.md which can be derived accurately
+
+---
+
+## Discovery 11: Doc drift and how to address it
+
+### Evidence from Experiment 4 (Draft 4)
+
+Draft 4 added explicit verification steps. Results:
+
+- **Discrepancies found**:
+  - README.md references `npm run login` but file was deleted
+  - README.md mentions `auth/tiktok-cookies.json` but not used
+  - build-and-run.md has `city` field in schema but not used in code
+- **Deleted features marked**: `login.ts` explicitly noted
+
+### The problem (from earlier experiments)
+
+1. **Line numbers are fragile**: Every code change shifts line numbers. References like "line 280" become invalid.
+
+2. **Deleted features persist**: login.ts was deleted but README still references it.
+
+3. **Interface changes not propagated**: When code changes, docs don't automatically update.
+
+4. **Agents don't update docs**: The doc is in context window initially, but changes aren't caught.
+
+### The solution (partial)
+
+**Use function names, not line numbers:**
+- GOOD: "See the `searchGoogle()` method"
+- BAD: "See google-scraper.ts:280"
+
+**Verify docs against code:**
+- For each existing doc, check if referenced functions still exist
+- Flag discrepancies, don't silently fix
+
+**Mark deleted features explicitly:**
+```markdown
+## Deleted Features
+- `login.ts` - deleted in [date], auth now via Google proxy
+```
+
+**Doc update workflow:**
+Every code change that affects behavior should include doc updates in the same commit. (Not yet enforced - see open questions.)
+
+---
+
+## Open Questions
+
+1. ~~Can an agent reliably execute the checklist and produce a useful AGENTS.md?~~ **Answered**: Yes for architecture, no for implementation details.
+
+2. Which phases can truly run in parallel, and which have hidden dependencies?
+
+3. How does the checklist scale to very large repos (100k+ lines)? Does Phase 5 (implicit conventions) break down when sampling can't be representative?
+
+4. What's the right format for the discovery report -- structured data (JSON/YAML) that a synthesis agent consumes, or freeform markdown?
+
+5. How do you handle repos with multiple distinct areas that have different conventions? (e.g., a monorepo where the frontend uses PascalCase and the backend uses snake_case)
+
+6. Should the scaffolding instructions diverge into two paths (greenfield vs. existing codebase), or can a single set of instructions handle both by branching on what it discovers?
+
+7. ~~Where is the line between "belongs in a component spec" vs. "belongs in a code comment"?~~ **Answered**: Comments for "why this line works this way." Design docs for "how this subsystem evolved, what was tried, what failed." ADRs for "why this repo-wide decision was made."
+
+8. ~~Can an agent discover component-level knowledge?~~ **Answered**: It discovers architecture-level knowledge well. Implementation-level discoveries require either code comments or development experience.
+
+9. How many iterations of the onboarding loop are needed in practice? Does the algorithm converge?
+
+10. ~~What's the minimum viable component documentation?~~ **Answered**: `design.md` is sufficient for existing features. `requirements.md` should be marked as "inferred" or omitted. `task.md` only for active development.
+
+11. How should agent-generated documentation be marked to distinguish it from human-verified documentation?
+
+12. **NEW: How do we keep docs in sync with code changes?** The agent loads AGENTS.md at start but doesn't re-verify during development. Is there a workflow to force doc updates in the same commit?
+
+13. **NEW: Is doc update workflow sufficient?** We proposed "every code change includes doc updates" but haven't validated this works. Agents might still skip it.
+
+14. **NEW: Do sub-agents help?** Should we have specialized agents (discovery agent, documentation agent, verification agent) rather than one agent doing everything?
+
+15. **NEW: What's the deep dive pattern?** Draft 1-4 don't explicitly tell agents to "read every line" or "search for pattern X." Do we need sub-agents to deep-dive into components?
+
 ### Experiment ideas (not yet designed)
 
 - Compare agent performance on the same repo with and without the generated AGENTS.md.
 - Test Option A vs. Option B execution models on the same repo and compare output quality.
 - Try Phase 5 (implicit conventions) on repos of varying sizes to find where sampling breaks down.
 - Test whether well-commented code alone (no component spec) is sufficient for a fresh agent to avoid known mistakes.
+
+---
+
+## Experiment Summaries (Drafts 1-4)
+
+### Draft 1: Claim-Based Documentation (Verification Required)
+
+**Hypothesis**: Every claim in docs must be proven with code. Use code snippets to prove claims.
+
+**Instructions focus**:
+- Every fact must cite source (file:line)
+- Code snippets required - show actual logic
+- Explicitly find "weird" code: workarounds, edge cases, unusual patterns
+- Self-verification step
+
+**Results**:
+- AGENTS.md: 181 lines
+- Found 6/10 implementation details that Draft 0 missed
+- Still missed: captcha wait, model fallback, performance history
+
+**Key finding**: Verification improves accuracy but still misses some implementation details.
+
+---
+
+### Draft 2: Distributed Documentation (AGENTS.md as Routing Map)
+
+**Hypothesis**: AGENTS.md should route, not contain everything. Put details in component docs.
+
+**Instructions focus**:
+- AGENTS.md under 60 lines (routing only)
+- Component docs at `docs/<component>/design.md`
+- Weird details in component docs
+- Code comments encouraged
+
+**Results**:
+- AGENTS.md: 36 lines ✓
+- Component docs: 3 created
+- Weird details: 6 documented
+- Code comments: Added
+
+**Key finding**: Distribution works. AGENTS.md stays concise, details go to appropriate places.
+
+---
+
+### Draft 3: Adopt Existing Conventions First
+
+**Hypothesis**: Check what docs exist before creating new ones. Match existing structure.
+
+**Instructions focus**:
+- Step 1: Discover existing docs
+- Adopt their conventions
+- requirements.md marked as "inferred" (don't fake)
+
+**Results**:
+- AGENTS.md: 31 lines
+- Found and adopted `docs/build-and-run.md`
+- requirements.md files marked as inferred
+- ADRs seeded with `[NEEDS HUMAN INPUT]`
+
+**Key finding**: "Discover first" step prevents overwriting existing conventions.
+
+---
+
+### Draft 4: Doc Drift Prevention (No Line Numbers, Verify)
+
+**Hypothesis**: Use function names not line numbers. Explicitly verify docs against code.
+
+**Instructions focus**:
+- Use function/method names as anchors (not line numbers)
+- Verify existing docs against code
+- Mark deleted features explicitly
+- Flag discrepancies (don't silently fix)
+
+**Results**:
+- AGENTS.md: 33 lines
+- Function name references ✓
+- Discrepancies found: 3 (login script, cookies, city field)
+- Deleted features marked: login.ts
+
+**Key finding**: Line numbers are fragile. Verification catches stale docs. Explicit deleted feature marking needed.
+
+---
+
+## Progression Summary
+
+| Aspect | Draft 0 | Draft 1 | Draft 2 | Draft 3 | Draft 4 |
+|--------|---------|---------|---------|---------|---------|
+| AGENTS.md lines | ~40 | 181 | 36 | 31 | 33 |
+| Claim verification | ❌ | ✓ | ✓ | ✓ | ✓ |
+| Code snippets | ❌ | ✓ | ❌ | ❌ | ❌ |
+| Function names | ❌ | ❌ | ❌ | ❌ | ✓ |
+| Component docs | ❌ | ✓ | ✓ | ✓ | ✓ |
+| Adopt existing | ❌ | ❌ | ❌ | ✓ | ✓ |
+| Verify docs | ❌ | ❌ | ❌ | ❌ | ✓ |
+| Mark deleted | ❌ | ❌ | ❌ | ❌ | ✓ |
+| Code comments | ❌ | ✓ | ✓ | ✓ | ✓ |
+
+**Trend**: Each draft fixes problems identified in the previous:
+- Draft 1: Add verification (missing implementation details)
+- Draft 2: Distribute info (context overload)
+- Draft 3: Adopt existing (missing discovery step)
+- Draft 4: Prevent drift (line numbers, stale docs)

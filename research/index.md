@@ -11,6 +11,9 @@ Master index of all research threads and reference material in this repo.
 | [existing-codebases](open-threads/existing-codebases/thread.md) | How do you apply agent setup to repos that already have code and docs? | Active -- 7 discoveries, onboarding algorithm + good-state definition, experiment complete |
 | [rules-vs-agents-md](open-threads/rules-vs-agents-md/thread.md) | What belongs in cursor rules vs. AGENTS.md? Where is the boundary? | Initial hypotheses, not yet investigated |
 | [agent-modes](open-threads/agent-modes/thread.md) | How do opencode agent modes work, and what do they mean for repo setup? | Active -- 6 discoveries, 5 open questions |
+| [documentation-scope](open-threads/documentation-scope/thread.md) | How much documentation is just right? What should docs contain when code explains what's happening? | Active -- 8 discoveries, 6 open questions |
+| [feature-spec-lifecycle](open-threads/feature-spec-lifecycle/thread.md) | After finishing product spec driven development with feature directories, then what? | Open -- not yet investigated |
+| [subfeature-documentation](open-threads/subfeature-documentation/thread.md) | For features with sub-features how should that be documented? | Open -- not yet investigated |
 
 ## Closed Threads
 
